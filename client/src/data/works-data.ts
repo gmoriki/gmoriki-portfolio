@@ -877,6 +877,17 @@ export const works: WorkItem[] = [
     linkLabel: "番組を聴く",
   },
 
+  {
+    date: "2026年10月9日",
+    title: "生成AIを活用したデータ分析入門（ゲスト講義）",
+    university: "名古屋市立大学",
+    organization: "名古屋市立大学",
+    prefectureCode: "23",
+    prefectureName: "愛知県",
+    tags: ["講演"],
+    description: "全学部の1年生を対象とした教養教育科目でのオンライン講義。",
+  },
+
   // ---- ここから下に新しい実績を追加 ----
   // {
   //   date: "2026年●月●日",
