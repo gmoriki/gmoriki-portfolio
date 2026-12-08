@@ -72,10 +72,10 @@ export function Wordmark({
           fontVariationSettings: setting.fontVariationSettings,
         }}
       >
-        gmoriki
+        gmoriki<i className="wordmark-period" aria-hidden="true" />
         {interactive && (
           <span className="green-pointer-copy" aria-hidden="true">
-            gmoriki
+            gmoriki<i className="wordmark-period" aria-hidden="true" />
           </span>
         )}
       </span>
@@ -164,7 +164,10 @@ export function Navigation({
         aria-hidden={hideName || undefined}
         tabIndex={hideName ? -1 : undefined}
       >
-        <PointerInk text="gmoriki" className="identity__handle" />
+        <span className="identity__brand">
+          <PointerInk text="gmoriki" className="identity__handle" />
+          <i className="wordmark-period wordmark-period--nav" aria-hidden="true" />
+        </span>
       </a>
       <nav aria-label="メインナビゲーション">
         <a

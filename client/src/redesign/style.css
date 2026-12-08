@@ -116,12 +116,30 @@ img {
   align-items: center;
   min-height: 44px;
 }
+.identity__brand {
+  display: inline-flex;
+  align-items: baseline;
+}
 .identity__handle {
   font-family: "Instrument Sans", sans-serif;
   font-weight: 600;
   font-size: 28px;
   line-height: 1;
   letter-spacing: -0.055em;
+}
+.wordmark-period {
+  display: inline-block;
+  width: 0.175em;
+  height: 0.175em;
+  margin-left: 0.06em;
+  border-radius: 22%;
+  background: #165940;
+  vertical-align: baseline;
+  flex-shrink: 0;
+}
+.wordmark-period--nav {
+  font-size: 28px;
+  margin-left: 0.08em;
 }
 .wordmark {
   width: 100%;

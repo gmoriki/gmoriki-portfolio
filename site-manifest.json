@@ -27,6 +27,9 @@
   "assets": [
     "CNAME",
     "logo.png",
+    "gmoriki-favicon.svg",
+    "apple-touch-icon-180x180.png",
+    "gmoriki-wordmark-light.svg",
     "redesign/portrait.webp",
     "redesign/viewer-detail.png",
     "redesign/viewer-mobile.png",
