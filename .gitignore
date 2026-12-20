@@ -6,6 +6,8 @@
 dist/
 build/
 *.dist
+# Local Services draft output; excluded from the current site build.
+client/site/services/index.html
 
 # Environment variables
 .env
@@ -100,6 +102,7 @@ jspm_packages/
 # Temporary folders
 tmp/
 temp/
+**/.aws-sam/
 
 # Database
 *.db

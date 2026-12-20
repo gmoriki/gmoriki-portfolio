@@ -65,7 +65,6 @@ export function ProfilePage() {
                     </span>
                     の取り組み — ドコモ
                   </span>
-                  <Arrow diagonal />
                 </a>
                 <a
                   href="https://cloud.google.com/blog/ja/products/ai-machine-learning/google-cloud-and-ntt-docomo-group-co-host-ai-prism"
@@ -73,7 +72,6 @@ export function ProfilePage() {
                   rel="noreferrer"
                 >
                   <span>+AI Prismでの登壇 — Google Cloud</span>
-                  <Arrow diagonal />
                 </a>
               </div>
             </article>
@@ -85,7 +83,7 @@ export function ProfilePage() {
               <ReadingScope>
                 <p>
                   <GreenTerm topic="learning">教職員向けの研修・講演</GreenTerm>
-                  、教材やWebツールの制作、AIガイドラインの策定支援に取り組んでいます。大学職員のためのプロンプトガイド「P4Us」など、実践から得た知見を公開しています。
+                  、教材やWebツールの制作、AIガイドラインの策定支援に取り組んでいます。大学職員のためのプロンプトガイド「P4Us」や高等教育政策ログ「あらまし」など、実践から得た知見を公開しています。
                 </p>
               </ReadingScope>
             </article>
@@ -102,7 +100,6 @@ export function ProfilePage() {
                   rel="noreferrer"
                 >
                   <span>事務DX活動報告会での講評・講演 — 一橋大学</span>
-                  <Arrow diagonal />
                 </a>
               </div>
             </article>
@@ -141,7 +138,6 @@ export function ProfilePage() {
                 rel="noreferrer"
               >
                 <span>「非エンジニア」は誰のための言葉なのか</span>
-                <Arrow diagonal />
               </a>
               <a
                 href="https://note.com/pogohopper8/n/ne38a1584eac6"
@@ -149,7 +145,6 @@ export function ProfilePage() {
                 rel="noreferrer"
               >
                 <span>大学職員のための生成AI最前線はAIガバナンスである</span>
-                <Arrow diagonal />
               </a>
             </div>
           </div>
@@ -178,7 +173,6 @@ export function ProfilePage() {
                 rel="noreferrer"
               >
                 <span>学生時代のインタビュー — 京都産業大学</span>
-                <Arrow diagonal />
               </a>
               <a
                 href="https://note.com/pogohopper8/n/nf166cd100e39"
@@ -186,7 +180,6 @@ export function ProfilePage() {
                 rel="noreferrer"
               >
                 <span>森木銀河の他己紹介 — note</span>
-                <Arrow diagonal />
               </a>
             </div>
           </div>
@@ -301,7 +294,12 @@ export function ProfilePage() {
               rel="noreferrer"
             >
               researchmap
-              <Arrow diagonal />
+            </a>
+            <a
+              className="profile-external-link"
+              href={`${sitePaths.home}#contact`}
+            >
+              研修・執筆などのご相談
             </a>
           </div>
         </section>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sitePaths } from "./site-paths";
 import { moveGreenInk, PointerInk } from "./green-interactions";
 
@@ -10,7 +10,7 @@ export type WordmarkTypeface = {
 };
 
 export const contactAvailability =
-  "2026年9月現在、新しいご依頼に対応できる時間が限られております。お返事までお待たせすることや、せっかくお声がけいただいても、内容によってはお引き受けできないことがあり、申し訳ありません。単発の研修は2027年1月以降、継続的なご支援は2027年度以降を目安にご相談いただけますと幸いです。";
+  "2026年12月現在、新しいご依頼に対応できる時間が限られております。お返事までお待たせすることや、せっかくお声がけいただいても、内容によってはお引き受けできないことがあり、申し訳ありません。単発の研修は2027年1月以降、継続的なご支援は2027年度以降を目安にご相談いただけますと幸いです。";
 
 const defaultTypeface: WordmarkTypeface = {
   family: "Instrument Sans",
@@ -31,7 +31,10 @@ export function Wordmark({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const letters = useRef<HTMLSpanElement>(null);
+  const periodRef = useRef<HTMLElement>(null);
+  const copyPeriodRef = useRef<HTMLElement>(null);
   const setting = face;
+
   useLayoutEffect(() => {
     let active = true;
     function fit() {
@@ -53,12 +56,60 @@ export function Wordmark({
       observer.disconnect();
     };
   }, [setting]);
+
+  // Tonari Design System signature motion: landing stamp on arrival, crisp hop on tap/enter.
+  useEffect(() => {
+    if (!interactive || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const curve = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const targets = [periodRef.current, copyPeriodRef.current].filter(
+      (el): el is HTMLElement => Boolean(el)
+    );
+    letters.current?.animate(
+      [
+        { opacity: 0.4, transform: "translateY(2px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 180, easing: curve }
+    );
+    for (const dot of targets) {
+      dot.animate(
+        [
+          { opacity: 0, transform: "translateY(-7px) scale(0.85)" },
+          { opacity: 1, transform: "translateY(0) scale(1.12)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 240, delay: 110, fill: "backwards", easing: curve }
+      );
+    }
+  }, [interactive]);
+
+  function hopPeriod() {
+    if (!interactive || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const curve = "cubic-bezier(0.22, 1, 0.36, 1)";
+    for (const dot of [periodRef.current, copyPeriodRef.current]) {
+      if (!dot) continue;
+      dot.getAnimations().forEach(anim => anim.cancel());
+      dot.animate(
+        [
+          { transform: "none" },
+          { transform: "translateY(-3.5px) scale(1.14)" },
+          { transform: "none" },
+        ],
+        { duration: 190, easing: curve }
+      );
+    }
+  }
+
   return (
     <div
       id={id}
       ref={box}
       className={`wordmark ${className}`}
       aria-label="gmoriki"
+      onClick={interactive ? hopPeriod : undefined}
+      onPointerEnter={interactive ? hopPeriod : undefined}
     >
       <span
         ref={letters}
@@ -72,10 +123,16 @@ export function Wordmark({
           fontVariationSettings: setting.fontVariationSettings,
         }}
       >
-        gmoriki<i className="wordmark-period" aria-hidden="true" />
+        gmoriki
+        <i ref={periodRef} className="wordmark-period" aria-hidden="true" />
         {interactive && (
           <span className="green-pointer-copy" aria-hidden="true">
-            gmoriki<i className="wordmark-period" aria-hidden="true" />
+            gmoriki
+            <i
+              ref={copyPeriodRef}
+              className="wordmark-period"
+              aria-hidden="true"
+            />
           </span>
         )}
       </span>
@@ -83,15 +140,17 @@ export function Wordmark({
   );
 }
 
-export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+// Unpublished studies still pass legacy flags. All links use the same glyph.
+export function Arrow(_legacyFlags: Record<string, boolean>) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className={diagonal ? "arrow diagonal" : "arrow"}
-    >
-      <path d="M4 12h15M12 5l7 7-7 7" stroke="currentColor" strokeWidth="1.5" />
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="arrow">
+      <path
+        d="M4 12h15M12 5l7 7-7 7"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -103,6 +162,7 @@ export function Navigation({
 }) {
   const navigation = useRef<HTMLElement | null>(null);
   const [mastheadPassed, setMastheadPassed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const hideName = current === "home" && !mastheadPassed;
 
   useLayoutEffect(() => {
@@ -111,14 +171,19 @@ export function Navigation({
       | PerformanceNavigationTiming
       | undefined;
     if (entry && entry.type !== "navigate") return;
-    // The browser can resolve a fragment before React has rendered its target.
-    // Wait for layout effects (including wordmark sizing), then position it.
     const frame = requestAnimationFrame(() => {
       document
         .getElementById(location.hash.slice(1))
         ?.scrollIntoView({ behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    const updateScroll = () => setScrolled(window.scrollY > 12);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
   useLayoutEffect(() => {
@@ -133,8 +198,6 @@ export function Navigation({
       const update = (bottom: number) => setMastheadPassed(bottom <= height);
       update(masthead.getBoundingClientRect().bottom);
       intersection?.disconnect();
-      // The sticky header covers this part of the viewport. Reveal the small
-      // name only once the large wordmark has passed underneath it completely.
       intersection = new IntersectionObserver(
         ([entry]) => update(entry.boundingClientRect.bottom),
         { rootMargin: `-${height}px 0px 0px 0px`, threshold: 0 }
@@ -155,7 +218,7 @@ export function Navigation({
       ref={element => {
         navigation.current = element;
       }}
-      className="navigation navigation--branded navigation--site"
+      className={`navigation navigation--branded navigation--site${scrolled ? " navigation--scrolled" : ""}`}
     >
       <a
         className={`home-link identity-link${hideName ? " home-link--hidden" : ""}`}
@@ -166,7 +229,10 @@ export function Navigation({
       >
         <span className="identity__brand">
           <PointerInk text="gmoriki" className="identity__handle" />
-          <i className="wordmark-period wordmark-period--nav" aria-hidden="true" />
+          <i
+            className="wordmark-period wordmark-period--nav"
+            aria-hidden="true"
+          />
         </span>
       </a>
       <nav aria-label="メインナビゲーション">
@@ -191,7 +257,21 @@ export function Navigation({
 export function Footer() {
   return (
     <footer>
-      <p>© 2026 gmoriki</p>
+      <div className="footer-colophon">
+        <a
+          className="footer-brand"
+          href={sitePaths.home}
+          aria-label="gmoriki トップへ"
+        >
+          <img
+            src="/gmoriki-wordmark-light.svg"
+            alt="gmoriki"
+            width="50"
+            height="17"
+          />
+        </a>
+        <p>© 2026 gmoriki</p>
+      </div>
       <div>
         <a href={sitePaths.profile}>プロフィール・経歴</a>
         {/* Brand paths: Simple Icons (CC0), v16.0.0; Twitter bird: v11.15.0.

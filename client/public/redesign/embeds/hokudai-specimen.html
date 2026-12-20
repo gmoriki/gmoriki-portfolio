@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'"><title>北海道大学 公開講演 抜粋</title>
+<style>
+
+:root { --green: #153d2f; --deep: #0c2c22; --leaf: #2f7258; --mint: #dcebdd; --paper: #f6f3e8; --ink: #173129; --muted: #66796f; --pink: #f08aae; --petal: #f6b6ce; --line: #bdcec2; --nav: 58px; --shadow: 0 24px 70px rgba(6,35,26,.24); }
+* { box-sizing: border-box; }
+html, body { margin: 0px; height: 100%; overflow: hidden; background: rgb(11, 37, 29); color: var(--ink); }
+body { font-family: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif; font-feature-settings: "palt"; letter-spacing: 0.015em; }
+button { font: inherit; }
+#viewport { height: calc(100svh - var(--nav)); display: grid; place-items: center; background: radial-gradient(circle at 50% 20%, rgb(36, 79, 64) 0px, rgb(16, 45, 36) 52%, rgb(8, 31, 24) 100%); }
+.frame { position: relative; width: min(100vw,calc((100svh - var(--nav))*1.7777778)); aspect-ratio: 16 / 9; background: var(--paper); box-shadow: var(--shadow); overflow: hidden; }
+.slide { position: absolute; inset: 0px; display: none; flex-direction: column; padding: 5.1% 6.2% 3.2%; background: var(--paper); overflow: hidden; }
+.slide.active { display: flex; }
+.slide.dark { background: var(--green); color: rgb(255, 255, 255); }
+.slide::before { content: ""; position: absolute; left: 0px; top: 0px; width: 12px; height: 100%; background: var(--pink); opacity: 0; }
+.slide-header { position: relative; z-index: 2; flex: 0 0 auto; }
+.slide-header h1 { margin: 0px; display: flex; flex-direction: column; gap: 0.1em; font-size: clamp(29px, 3.45vw, 58px); line-height: 1.25; font-weight: 760; letter-spacing: -0.045em; }
+.slide-header h1 span { display: block; }
+.slide-body { position: relative; z-index: 1; flex: 1 1 0%; min-height: 0px; display: flex; flex-direction: column; justify-content: center; }
+.slide-footer { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; min-height: 24px; font-size: clamp(11px, 0.86vw, 15px); color: var(--muted); font-variant-numeric: tabular-nums; }
+.dark .slide-footer { color: rgb(207, 224, 213); }
+.source-link { border: 0px; background: none; color: inherit; padding: 0px; text-align: left; cursor: pointer; max-width: 84%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover { padding: 8% 7% 4%; }
+.cover .slide-body { justify-content: center; }
+.cover-lockup { width: 100%; }
+.cover-title { display: flex; flex-direction: column; font-size: clamp(45px, 6.2vw, 100px); line-height: 1.18; letter-spacing: -0.065em; font-weight: 680; }
+.cover-title strong { color: var(--petal); font-weight: 780; }
+.cover-lockup p { margin: 7% 0px 0px; font-size: clamp(17px, 1.6vw, 27px); font-weight: 700; }
+.cover-lockup small { display: block; margin-top: 0.6em; color: rgb(207, 224, 213); font-size: clamp(12px, 1vw, 17px); }
+.question { padding: 8% 7% 4%; }
+.question .slide-body { justify-content: center; }
+.closing-question { display: flex; flex-direction: column; gap: 0.18em; font-size: clamp(40px, 5.35vw, 86px); line-height: 1.22; letter-spacing: -0.06em; }
+.closing-question p { margin: 0px; color: rgb(220, 235, 221); }
+.closing-question strong { color: var(--petal); }
+.closing-question small { margin-top: 2em; font-size: 0.23em; letter-spacing: 0.02em; color: rgb(220, 235, 221); font-weight: 600; }
+.slide.active .slide-body { animation: 0.34s ease 0s 1 normal both running rise; }
+:root { --green: #153d2f; --paper: #fff; --ink: #202622; --muted: #657169; --line: #c9d2cc; --surface: #edf2ef; --pink: #ee86b3; --petal: #fff; --nav: 58px; }
+body { font-feature-settings: "palt" 0; font-kerning: normal; letter-spacing: 0.035em; }
+#viewport { background: var(--green); }
+.frame { container-type: inline-size; box-shadow: none; }
+.slide { padding: 4.3% 5.5% 2.8%; gap: 1.2cqw; }
+.slide::before { display: none; }
+.slide-header h1 { font-size: 3.55cqw; line-height: 1.3; letter-spacing: 0.025em; color: var(--green); font-weight: 780; }
+.slide-body { padding: 0.8cqw 0px; gap: 1.5cqw; justify-content: center; }
+.slide-footer { font-size: 1cqw; min-height: 1.5cqw; }
+.footer-place { display: flex; gap: 1.2em; }
+.footer-place > span { opacity: 0.55; }
+.source-link { max-width: 83%; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border: 0px; }
+.slide-body h2, .slide-body p { margin: 0px; }
+.slide-body p { line-height: 1.6; }
+.slide-body strong { font-weight: 750; }
+mark { color: inherit; background: linear-gradient(transparent 62%, rgb(246, 192, 216) 62%); padding: 0px 0.04em; }
+.cover .slide-body { padding: 0px; }
+.cover-title { font-size: 5.8cqw; line-height: 1.4; letter-spacing: 0.025em; }
+.cover-title span { font-size: 0.65em; }
+.cover-title strong { color: rgb(255, 255, 255); font-size: 1.05em; }
+.cover-lockup .cover-series { margin: 0px 0px 3.5cqw; font-size: 1.35cqw; color: rgb(214, 226, 218); font-weight: 500; }
+.cover-lockup > p:not(.cover-series):not(.cover-subtitle) { margin: 4.5cqw 0px 0px; font-size: 1.9cqw; }
+.cover-lockup small { font-size: 1.25cqw; }
+.cover { padding: 6% 7% 3.2%; }
+.closing-question { font-size: 4.55cqw; line-height: 1.6; letter-spacing: 0.025em; }
+.closing-question p { font-size: 1.85cqw; margin-bottom: 2.3cqw; }
+.closing-question strong { color: rgb(255, 255, 255); }
+.closing-question small { font-size: 1.7cqw; margin-top: 4.5cqw; }
+.closing-accent { border-bottom: .18em solid var(--pink); padding-bottom: 0.1em; }
+.training-real figure button, .generated-diagram button { padding: 0px; border: 0px; display: block; width: 100%; background: rgb(255, 255, 255); cursor: zoom-in; }
+.image-explanation { display: grid; grid-template-columns: 66% 1fr; gap: 3cqw; align-items: center; }
+.generated-diagram { margin: 0px; }
+.generated-diagram img { display: block; width: 100%; height: auto; }
+.image-point { border-left: .28cqw solid var(--green); padding-left: 2cqw; }
+.image-point > span { font-size: 1.3cqw; color: var(--muted); }
+.image-point > strong { display: block; font-size: 2.45cqw; line-height: 1.5; margin: 1.4cqw 0px; }
+.image-point > p { font-size: 1.55cqw; }
+[data-key="closing"] .closing-question > strong { font-size: 4.3cqw; line-height: 1.5; }
+[data-key="closing"] .closing-purpose { font-size: 2cqw; color: rgb(255, 255, 255); margin-top: 2cqw !important; }
+.slide-footer .footer-place { margin-left: auto; }
+.slide:has(.v17-root) .slide-header h1 { font-size: 3.15cqw; }
+.v17-root { display: flex; flex-direction: column; gap: 0.65cqw; width: 100%; color: var(--ink); }
+.v17-root p { margin: 0px; line-height: 1.5; }
+.v17-picture { margin: 0px; min-width: 0px; }
+.v17-picture button { display: block; width: 100%; padding: 0px; border: 0px; background: white; cursor: zoom-in; }
+.v17-picture img { display: block; width: 100%; height: 35cqw; object-fit: contain; }
+.v17-root .v17-end { font-size: 1.8cqw; font-weight: 650; line-height: 1.5; padding-top: 0.7cqw; border-top: 1px solid var(--line); }
+.v17-root .v17-caption { font-size: 1.2cqw; color: var(--muted); line-height: 1.4; }
+.v17-study-main { display: grid; grid-template-columns: 68% 1fr; gap: 2cqw; align-items: center; }
+.v17-study-main .v17-picture img { height: 31cqw; }
+.v17-study-main aside { border-left: .3cqw solid var(--pink); padding-left: 1.6cqw; }
+.v17-study-main aside > span { font-size: 1.4cqw; color: var(--green); }
+.v17-study-main aside > strong { font-size: 2.1cqw; line-height: 1.6; display: block; margin: 1.2cqw 0px; }
+.v17-study-main aside > p { font-size: 1.2cqw; color: var(--muted); }
+.v17-closing > strong { font-size: 4.4cqw; line-height: 1.55; }
+.v17-closing .closing-purpose { font-size: 1.95cqw; line-height: 1.5; margin-top: 3cqw; }
+.frame { touch-action: pan-y pinch-zoom; }
+.cover-lockup .cover-subtitle { margin: 2.4cqw 0px 0px; font-size: 1.85cqw; line-height: 1.65; color: rgb(214, 226, 218); }
+.cover-subtitle span { display: inline-block; }
+html, body { margin: 0px !important; padding: 0px !important; width: 1600px !important; height: 900px !important; overflow: hidden !important; }
+.frame { width: 1600px !important; height: 900px !important; aspect-ratio: 16 / 9 !important; box-shadow: none !important; }
+.slide { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+
+html, body, .shell, .stage, #viewport, .frame { box-sizing:border-box!important; margin:0!important; padding:0!important; position:relative!important; inset:auto!important; width:1440px!important; height:810px!important; max-width:none!important; display:block!important; overflow:hidden!important; box-shadow:none!important; }
+.slide[hidden], .stage::after {display:none!important}
+*, *::before, *::after {animation:none!important;transition:none!important}
+</style></head>
+<body><main id="viewport"><div class="frame" id="stage"><section class="slide active cover dark " data-key="cover" data-slide="1" data-kind="cover" id="s1" aria-labelledby="title-1" inert=""><h1 class="sr-only" id="title-1" tabindex="-1">AIができることを人はなぜ学ぶのか</h1><div class="slide-body"><div class="cover-lockup"><p class="cover-series">北海道大学｜生成AIに問われる大学の意義</p><div class="cover-title"><span>AIができることを</span><strong>人はなぜ学ぶのか</strong></div><p class="cover-subtitle"><span>専門性を育て、</span><span>AIと学び続ける大学へ</span></p><p>森木 銀河</p><small>2026.09.25</small></div></div><footer class="slide-footer"><button class="source-link" data-note="1"></button><span class="footer-place">01</span></footer></section>
+<section class="slide active visual light " data-key="paradox-detail" data-slide="12" data-kind="visual" id="s12" aria-labelledby="title-12" hidden="" inert=""><header class="slide-header"><h1 id="title-12" tabindex="-1"><span>AIに仕事を任せるには知識が要る。</span><span>その知識を得る過程もAIに任せられる。</span></h1></header><div class="slide-body"><div class="image-explanation"><figure class="generated-diagram"><button data-zoom="" aria-label="知識獲得のパラドクスの図を拡大"><img src="hokudai-12.webp" alt="読む・考える経験から知識を育ててAIの仕事を判断する経路と、AIに任せて成果物を得る経路の比較。後者では自分が学ぶ経験をどこに置くかが問題になる"></button></figure><div class="image-point"><span>知識獲得のパラドクス</span><strong>使いこなす土台を<br>どこで育てるのか。</strong><p>これから学ぶ人にも<br>読む・考える・確かめる<br>経験が要る。</p></div></div></div><footer class="slide-footer"><button class="source-link" data-note="12">Ethan Mollick｜2025.09.11</button><span class="footer-place"><span>02</span> 12</span></footer></section>
+<section class="slide active visual light " data-key="process-evidence" data-slide="40" data-kind="visual" id="s40" aria-labelledby="title-40" hidden="" inert=""><header class="slide-header"><h1 id="title-40" tabindex="-1"><span>完成品だけでは学生の学びの過程を見分けにくい</span></h1></header><div class="slide-body"><div class="v17-root v17-study"><p class="v17-caption">学習過程の模式図</p><div class="v17-study-main"><figure class="v17-picture "><button data-zoom="" aria-label="図を拡大"><img src="hokudai-40.webp" alt="AIの説明を受け取る過程と根拠の違いを指摘して主張を変える過程。完成したレポートだけでは、この違いが見えにくい。"></button></figure><aside><span>対話を評価する枠組み<br>「DRIVE」</span><strong>完成文と対話では<br>評価に関わる<br>やり取りが異なる。</strong><p>1大学・70件<br>人による評価の観察研究</p></aside></div><p class="v17-end">対話や改稿から<mark>比較・問い返し・考えの変化</mark>も見る。</p></div></div><footer class="slide-footer"><button class="source-link" data-note="40">Oliveira et al. 2025｜DRIVE</button><span class="footer-place"><span>05</span> 40</span></footer></section>
+<section class="slide active question dark " data-key="closing" data-slide="44" data-kind="question" id="s44" aria-labelledby="title-44" hidden="" inert=""><h1 class="sr-only" id="title-44" tabindex="-1">AIと何を実現するかを 自分たちで考え続けるために学ぶ。</h1><div class="slide-body"><div class="closing-question v17-closing"><p>AIに任せる時代に人はなぜ学ぶのか。</p><strong>AIと何を実現するかを<br><span class="closing-accent">自分たちで考え続ける</span><br>ために学ぶ。</strong><p class="closing-purpose">大学自身も協働の経験から学ぶ組織へ。</p><small>森木 銀河</small></div></div><footer class="slide-footer"><button class="source-link" data-note="44"></button><span class="footer-place"><span>05</span> 44</span></footer></section></div></main></body></html>

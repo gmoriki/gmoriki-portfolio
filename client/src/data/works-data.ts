@@ -657,11 +657,12 @@ export const works: WorkItem[] = [
 
   {
     date: "2026年1月1日",
-    title: "うえきばちポータル",
+    title: "うえきばちポータル（更新終了）",
     description:
-      "大学・教育機関向けに、生成AIの活用事例、研修資料、ポリシー情報などを集めたポータル。 日付は本人による公開紹介日。",
+      "大学・教育機関向けに、生成AIの活用事例、研修資料、ポリシー情報などを集めたポータル。2026年12月に更新を終了し、移行先案内ページを掲載。日付は本人による公開紹介日。",
     link: "https://gmoriki.notion.site/uekibachi",
-    tags: ["公開ツール", "プロダクト"],
+    linkLabel: "終了案内",
+    tags: ["プロダクト"],
   },
   {
     date: "2026年2月4日",
@@ -878,6 +879,16 @@ export const works: WorkItem[] = [
   },
 
   {
+    date: "2026年10月2日",
+    title: "附属図書館 研修会・意見交換会",
+    university: "三重大学",
+    organization: "三重大学附属図書館",
+    prefectureCode: "24",
+    prefectureName: "三重県",
+    tags: ["研修"],
+    description: "オンライン研修・意見交換。",
+  },
+  {
     date: "2026年10月9日",
     title: "生成AIを活用したデータ分析入門（ゲスト講義）",
     university: "名古屋市立大学",
@@ -886,6 +897,66 @@ export const works: WorkItem[] = [
     prefectureName: "愛知県",
     tags: ["講演"],
     description: "全学部の1年生を対象とした教養教育科目でのオンライン講義。",
+  },
+  {
+    date: "2026年10月24日",
+    title:
+      "第1回生成AI実践講習会「大学業務のための作って試して育てる生成AI講座」",
+    university: "名古屋大学",
+    organization: "名古屋大学 高等教育研究センター",
+    prefectureCode: "23",
+    prefectureName: "愛知県",
+    tags: ["研修", "教材開発"],
+    subtitle: "全5回・対面／オンライン（2026年10月〜12月）",
+    description: "大学職員を対象とした連続実践講習会（講師・教材開発）。",
+    link: "https://web.cshe.nagoya-u.ac.jp/event/148/",
+    linkLabel: "講習会案内",
+  },
+  {
+    date: "2026年10月29日",
+    title: "生成AI利活用にかかる講演（録画講演）",
+    university: "一橋大学",
+    organization: "一橋大学 令和8年度事務DX推進チーム中間報告会",
+    prefectureCode: "13",
+    prefectureName: "東京都",
+    tags: ["講演"],
+    description:
+      "事務DX推進チーム中間報告会における録画講演（生成AI業務推進アドバイザー）。",
+  },
+  {
+    date: "2026年12月8日",
+    title: "あらまし — 大学関係者とAIのための高等教育政策ログ",
+    description:
+      "文部科学省・内閣府・国会などの高等教育政策に関する公開情報を時系列で整理し、Webと読み取り専用MCPの両方から参照できる非公式ツール。日付は本人による公開紹介日。",
+    link: "https://aramashi.app/",
+    linkLabel: "あらましを開く",
+    tags: ["公開ツール", "プロダクト"],
+    featured: true,
+  },
+  {
+    date: "2026年12月14日",
+    title: "生成AIと共存する時代の大学ガバナンス",
+    university: "龍谷大学",
+    organization: "龍谷大学",
+    prefectureCode: "26",
+    prefectureName: "京都府",
+    tags: ["講演", "研修"],
+    subtitle: "大学執行部セミナー＆生成AI研修会（BD研修）",
+    description:
+      "常任理事会・部局長会構成員、管理職・専任事務職員を対象とした講演・意見交換。",
+    link: "https://sites.gmoriki.com/20261214_ryukoku/",
+    linkLabel: "講演スライド",
+    featured: true,
+  },
+  {
+    date: "2026年12月15日",
+    title: "大学教員のための生成AI活用 ― 学内業務を効率化する具体例と使い方 ―",
+    university: "静岡県立大学",
+    organization: "静岡県立大学 国際関係学部",
+    prefectureCode: "22",
+    prefectureName: "静岡県",
+    tags: ["講演"],
+    description: "教員を対象としたオンライン講演。",
   },
 
   // ---- ここから下に新しい実績を追加 ----

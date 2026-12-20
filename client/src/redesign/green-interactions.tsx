@@ -12,18 +12,20 @@ import { projects } from "./projects";
 import "./green-interactions.css";
 
 export type ReadingTopic = "learning" | "governance";
+const governanceWork = projects.find(item => item.id === "governance")!;
+const learningWork = projects.find(item => item.id === "p4us")!;
 const readingTopics = {
   learning: {
-    title: "P4Us",
-    text: projects.find(item => item.id === "p4us")!.description,
-    href: projects.find(item => item.id === "p4us")!.href,
-    action: "ガイドを読む",
+    title: learningWork.name,
+    text: learningWork.description,
+    href: learningWork.href,
+    action: learningWork.action,
   },
   governance: {
-    title: "大学職員のための生成AI最前線",
-    text: projects.find(item => item.id === "governance")!.description,
-    href: projects.find(item => item.id === "governance")!.href,
-    action: "講演資料を読む",
+    title: governanceWork.name,
+    text: governanceWork.description,
+    href: governanceWork.href,
+    action: governanceWork.action,
   },
 };
 
@@ -249,16 +251,7 @@ export function ReadingScope({
                   ×
                 </button>
               </div>
-              <h3>
-                {topic === "governance" ? (
-                  <>
-                    <span>大学職員のための</span>
-                    <span>生成AI最前線</span>
-                  </>
-                ) : (
-                  selected.title
-                )}
-              </h3>
+              <h3>{selected.title}</h3>
               <p>{selected.text}</p>
               <a
                 className="text-link"
@@ -267,7 +260,6 @@ export function ReadingScope({
                 rel="noreferrer"
               >
                 {selected.action}
-                <span aria-hidden="true">↗</span>
               </a>
             </>
           )}

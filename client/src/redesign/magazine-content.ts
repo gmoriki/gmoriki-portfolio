@@ -19,6 +19,93 @@ export interface EditorialItem {
 // news reports are linked only as evidence on the corresponding activity rows.
 export const editorialItems: EditorialItem[] = [
   {
+    id: "note-ryukoku-governance",
+    kind: "note",
+    title:
+      "AI時代の大学ガバナンスをどう設計するか：龍谷大学の執行部・教職員向け研修で話した論点とプラクティス",
+    shortTitle: "AI時代の大学ガバナンスをどう設計するか",
+    description:
+      "AIエージェントや内蔵AIが広がる時代に、操作権限と情報機密度による線引き、循環型のルール運用、人の判断力を育てる条件を整理した講演記録。",
+    date: "2026-12-19",
+    href: "https://note.com/pogohopper8/n/n78de40126bde",
+    image:
+      "https://assets.st-note.com/production/uploads/images/351000453/rectangle_large_type_2_8c7acbd758bfe7ee494e2b04746799d6.png?fit=bounds&quality=85&width=1280",
+    source: "note",
+  },
+  {
+    id: "slides-ryukoku-governance",
+    kind: "slides",
+    title: "生成AIと共存する時代の大学ガバナンス（龍谷大学BD研修）",
+    description:
+      "龍谷大学の執行部・管理職・専任事務職員向けセミナーの公開資料。利用範囲の12区分、循環型ルール設計、全学の運用体制と育成を扱う。",
+    date: "2026-12-14",
+    href: "https://speakerdeck.com/gmoriki/20261214-ryuukokudaigaku-bd-kenshuu-seisei-ai-to-kyouzon-suru-jidai-no-daigaku",
+    image:
+      "https://files.speakerdeck.com/presentations/a9203b28ba584215a342753d70abfba2/slide_0.jpg?41750791",
+    source: "Speaker Deck",
+  },
+  {
+    id: "note-aramashi",
+    kind: "note",
+    title: "大学関係者とAIのための高等教育政策ログ「あらまし」を公開します",
+    description:
+      "文部科学省や内閣府、国会に散らばる高等教育政策の公開情報をひとつの時系列ログへ。WebとMCPの両方から参照できる非公式ツール「あらまし」の公開案内。",
+    date: "2026-12-08",
+    href: "https://note.com/pogohopper8/n/n5209a7402b39",
+    image:
+      "https://assets.st-note.com/production/uploads/images/346742732/rectangle_large_type_2_887f3e133716b5823d29b1ebbb21cf6c.png?fit=bounds&quality=85&width=1280",
+    source: "note",
+  },
+  {
+    id: "note-university-needed",
+    kind: "note",
+    title: "AI時代に大学は必要だ",
+    description:
+      "AI時代の大学不要論に対して、知識の伝達を超えた大学という場の役割と、人が問い・判断し続ける意味を整理した論考。",
+    date: "2026-12-03",
+    href: "https://note.com/pogohopper8/n/n3374ae2d8a7c",
+    image:
+      "https://assets.st-note.com/production/uploads/images/343067893/rectangle_large_type_2_51a432d7bc4a91cb7887e9c0ec667905.png?fit=bounds&quality=85&width=1280",
+    source: "note",
+  },
+  {
+    id: "note-multi-agent-202611",
+    kind: "note",
+    title: "複数のAIエージェントに仕事を任せる仕組みを公開します2026年11月",
+    description:
+      "個人事業の大学支援で運用している、複数AIエージェントへの役割分担と確認・品質管理の仕組みを公開した実践記録。",
+    date: "2026-11-22",
+    href: "https://note.com/pogohopper8/n/n933862ecafaf",
+    image:
+      "https://assets.st-note.com/production/uploads/images/339413413/rectangle_large_type_2_7809cdedabcc9c43d0a752b54c908839.png?fit=bounds&quality=85&width=1280",
+    source: "note",
+  },
+  {
+    id: "note-mext-guideline-v2",
+    kind: "note",
+    title:
+      "「大学・高専における生成AIの教学面の取扱いについて」への提言とv2試案",
+    description:
+      "2023年7月の文科省周知から3年を経た現在地を踏まえ、教学面・業務面の変化を織り込んだ改定試案と論点を提示する。",
+    date: "2026-10-18",
+    href: "https://note.com/pogohopper8/n/n36397cef54a9",
+    image:
+      "https://assets.st-note.com/production/uploads/images/325796128/rectangle_large_type_2_394c6783b862efc4d34a922041d46328.png?fit=bounds&quality=85&width=1280",
+    source: "note",
+  },
+  {
+    id: "slides-hokudai-learning",
+    kind: "slides",
+    title: "AIができることを人はなぜ学ぶのか ― 専門性を育て、AIと学び続ける大学へ",
+    description:
+      "北海道大学での公開講演資料。AIに仕事を任せる時代に、人の専門性と学び続ける大学のあり方を考える。",
+    date: "2026-09-25",
+    href: "https://speakerdeck.com/gmoriki/ai-ga-dekiru-koto-o-hito-ha-naze-manabu-no-ka-senmonsei-o-sodate-ai-to-manabi-tsuzukeru-daigaku-he",
+    image:
+      "https://files.speakerdeck.com/presentations/131c951995c44473829f985abae3f214/slide_0.jpg?41079802",
+    source: "Speaker Deck",
+  },
+  {
     id: "article-kyoiku-ai-organization",
     kind: "article",
     title: "生成AIの組織的な活用の事例",

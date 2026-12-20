@@ -1,4 +1,4 @@
-// Sites metadata and anonymous access were checked on 2026-09-29 (JST).
+// Sites metadata and anonymous access were checked on 2026-12-20 (JST).
 export type PublishedSite = {
   id: string;
   title: string;
@@ -11,6 +11,17 @@ export type PublishedSite = {
 };
 
 export const publishedSites: PublishedSite[] = [
+  {
+    id: "site-ryukoku-governance",
+    title: "生成AIと共存する時代の大学ガバナンス",
+    context: "龍谷大学 大学執行部セミナー＆生成AI研修会",
+    description:
+      "操作の重さと情報の機密度による利用範囲の整理、循環型のルール運用、人の判断力を育てる条件をまとめた公開Webスライド。",
+    href: "https://sites.gmoriki.com/20261214_ryukoku/",
+    createdAt: "2026-12-14",
+    access: "public",
+    tags: ["龍谷大学", "講演", "AIガバナンス", "生成AI", "公開スライド"],
+  },
   {
     id: "site-hokudai-ai-learning",
     title: "AIができることを人はなぜ学ぶのか",

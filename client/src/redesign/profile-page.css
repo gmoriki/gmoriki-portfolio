@@ -136,9 +136,8 @@
   margin-top: 28px;
   padding: 6px 0;
 }
-.profile-reading a svg,
-.profile-external-link svg {
-  flex-shrink: 0;
+.profile-external-link + .profile-external-link {
+  margin-top: 12px;
 }
 .profile-reading a:hover,
 .profile-external-link:hover {

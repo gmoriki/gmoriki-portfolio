@@ -1,36 +1,61 @@
 import { useEffect, useRef, useState } from "react";
-import { projects as works } from "./projects";
+import { projects as works, type ProjectItem } from "./projects";
 import {
   Arrow,
   Footer,
   Navigation,
   Wordmark,
-  contactAvailability,
   type WordmarkTypeface,
 } from "./site";
 import { sitePaths } from "./site-paths";
 import { GreenTerm, ReadingScope, ScrollInk } from "./green-interactions";
+import { ToolPicture } from "./ToolPicture";
+import { SlideCanvas, SlideSpecimen } from "./SlideSpecimen";
+import { ContactSection } from "./ContactSection";
+
+type ZoomTarget = {
+  work: ProjectItem;
+  slideIndex: number;
+};
 
 export function HomePage({ typeface }: { typeface?: WordmarkTypeface }) {
-  const [selected, setSelected] = useState<(typeof works)[number] | null>(null);
+  const [zoom, setZoom] = useState<ZoomTarget | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
-    if (!selected) return;
-    modal.current?.showModal();
+    if (!zoom) return;
+    if (!modal.current?.open) {
+      modal.current?.showModal();
+    }
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [selected]);
+  }, [zoom]);
+
   function closeImage() {
     modal.current?.close();
   }
+
   function onClosed() {
-    setSelected(null);
+    setZoom(null);
     lastTrigger.current?.focus();
   }
+
+  const activeWork = zoom?.work || null;
+  const activeSlides = activeWork?.slides || null;
+  const activeFrame =
+    activeSlides && zoom ? activeSlides[zoom.slideIndex] : null;
+
+  function stepZoomSlide(delta: number) {
+    if (!zoom || !activeSlides) return;
+    const next =
+      (zoom.slideIndex + delta + activeSlides.length) % activeSlides.length;
+    setZoom({ work: zoom.work, slideIndex: next });
+  }
+
   return (
     <div className="green-site">
       <a className="skip-link" href="#main">
@@ -82,22 +107,47 @@ export function HomePage({ typeface }: { typeface?: WordmarkTypeface }) {
             <article className={`project project-${work.id}`} key={work.id}>
               <div className="project-caption">
                 <div>
-                  <h3>
-                    {work.id === "governance" ? (
-                      <>
-                        <span className="title-unit">大学職員のための</span>
-                        <span className="title-unit">生成AI最前線</span>
-                      </>
-                    ) : (
-                      work.name
+                  <h3
+                    className={
+                      work.mark ? "project-heading-with-mark" : undefined
+                    }
+                  >
+                    {work.mark && (
+                      <img
+                        src={work.mark}
+                        alt=""
+                        width="34"
+                        height="34"
+                        className="project-mark"
+                        aria-hidden="true"
+                      />
                     )}
+                    <span>
+                      {work.id === "governance" ? (
+                        <>
+                          <span className="title-unit">
+                            生成AIと共存する時代の
+                          </span>
+                          <span className="title-unit">大学ガバナンス</span>
+                        </>
+                      ) : work.id === "hokudai-learning" ? (
+                        <>
+                          <span className="title-unit">AIができることを</span>
+                          <span className="title-unit">人はなぜ学ぶのか</span>
+                        </>
+                      ) : (
+                        work.name
+                      )}
+                    </span>
                   </h3>
                   <p className="project-description">{work.description}</p>
                 </div>
                 <div className="project-links">
                   <p>
                     {work.role}
-                    {work.year && <span>{work.year}</span>}
+                    {work.year && (
+                      <span className="tabular-nums">{work.year}</span>
+                    )}
                   </p>
                   <a
                     className="text-link"
@@ -106,45 +156,43 @@ export function HomePage({ typeface }: { typeface?: WordmarkTypeface }) {
                     rel="noreferrer"
                   >
                     {work.action}
-                    <Arrow diagonal />
+                    <Arrow />
                   </a>
                 </div>
               </div>
-              <button
-                className="project-visual"
-                aria-label={`${work.name}の実物画像を拡大`}
-                onClick={event => {
-                  lastTrigger.current = event.currentTarget;
-                  setSelected(work);
-                }}
-              >
-                <picture>
-                  {work.mobile && (
-                    <source
-                      media="(max-width: 600px)"
-                      srcSet={work.mobile.image}
-                      width={work.mobile.width}
-                      height={work.mobile.height}
-                    />
-                  )}
-                  <img
-                    src={work.image}
-                    alt={work.alt}
-                    width={work.width}
-                    height={work.height}
-                    loading="lazy"
-                  />
-                </picture>
-                <span className="image-hint" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                  </svg>
-                </span>
-              </button>
+
+              {work.slides ? (
+                <SlideSpecimen
+                  work={work}
+                  onZoom={(_, slideIndex, trigger) => {
+                    lastTrigger.current = trigger;
+                    setZoom({ work, slideIndex });
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="project-visual"
+                  aria-label={`${work.name}の実物画像を拡大`}
+                  onClick={event => {
+                    lastTrigger.current = event.currentTarget;
+                    setZoom({ work, slideIndex: 0 });
+                  }}
+                >
+                  <ToolPicture work={work} />
+                  <span className="image-hint" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"
+                        stroke="currentColor"
+                        strokeWidth="1.65"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              )}
             </article>
           ))}
         </section>
@@ -177,78 +225,110 @@ export function HomePage({ typeface }: { typeface?: WordmarkTypeface }) {
               </a>
               <a
                 className="text-link"
-                href="https://note.com/pogohopper8/n/ne38a1584eac6"
+                href="https://note.com/pogohopper8/n/n78de40126bde"
                 target="_blank"
                 rel="noreferrer"
               >
-                AIガバナンスについての論考
-                <Arrow diagonal />
+                AI時代の大学ガバナンスについての論考
+                <Arrow />
               </a>
             </div>
           </div>
         </section>
 
-        <section
-          className="contact"
-          id="contact"
-          aria-labelledby="contact-title"
-        >
-          <div className="contact-top">
-            <h2 id="contact-title">
-              一緒に、
-              <br />
-              次の実践を。
-            </h2>
-            <div className="contact-copy">
-              <p>
-                大学のAI研修、人材育成、ガバナンスの相談。
-                <br />
-                ご相談の内容や実施時期を、まずはメールでお知らせください。
-              </p>
-              <p className="contact-availability">{contactAvailability}</p>
-            </div>
-          </div>
-          <a className="email" href="mailto:info@gmoriki.com">
-            info@gmoriki.com
-            <Arrow diagonal />
-          </a>
-        </section>
+        <ContactSection />
       </main>
       <Footer />
+
       <dialog
         ref={modal}
         className="image-dialog"
         aria-labelledby="image-title"
         onClose={onClosed}
+        onKeyDown={event => {
+          if (!activeSlides) return;
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            stepZoomSlide(-1);
+          } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            stepZoomSlide(1);
+          }
+        }}
         onClick={event => {
           if (event.target === event.currentTarget) closeImage();
         }}
       >
-        {selected && (
+        {activeWork && (
           <>
             <div className="dialog-bar">
-              <h2 id="image-title">{selected.name}</h2>
-              <button onClick={closeImage} aria-label="画像を閉じる">
-                閉じる <span aria-hidden="true">×</span>
-              </button>
+              <div>
+                <h2 id="image-title">{activeWork.name}</h2>
+                {activeFrame && (
+                  <p className="dialog-sub" aria-live="polite">
+                    <span className="tabular-nums">{activeFrame.page}</span>
+                    <span>{activeFrame.label}</span>
+                  </p>
+                )}
+              </div>
+              <div className="dialog-controls">
+                {activeSlides && (
+                  <>
+                    <button
+                      type="button"
+                      className="dialog-step"
+                      aria-label="前の抜粋スライド"
+                      onClick={() => stepZoomSlide(-1)}
+                    >
+                      ‹ 前へ
+                    </button>
+                    <button
+                      type="button"
+                      className="dialog-step"
+                      aria-label="次の抜粋スライド"
+                      onClick={() => stepZoomSlide(1)}
+                    >
+                      次へ ›
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={closeImage}
+                  aria-label="画像を閉じる"
+                >
+                  閉じる <span aria-hidden="true">×</span>
+                </button>
+              </div>
             </div>
-            <p className="pan-hint">画像は横にスクロールできます。</p>
-            <div
-              className="image-viewport"
-              tabIndex={0}
-              role="region"
-              aria-label="作品画像。横にスクロールして閲覧"
-            >
-              <img src={selected.image} alt={selected.alt} />
-            </div>
+            {activeFrame && activeWork.embed && zoom ? (
+              <SlideCanvas
+                src={activeWork.embed}
+                index={zoom.slideIndex}
+                alt={activeFrame.alt}
+              />
+            ) : (
+              <>
+                <p className="pan-hint">画像は横にスクロールできます。</p>
+                <div
+                  className="image-viewport"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="作品画像。横にスクロールして閲覧"
+                >
+                  <img src={activeWork.image} alt={activeWork.alt} />
+                </div>
+              </>
+            )}
             <a
               className="text-link"
-              href={selected.href}
+              href={activeWork.href}
               target="_blank"
               rel="noreferrer"
             >
-              {selected.action}
-              <Arrow diagonal />
+              {activeWork.action}
+              <Arrow />
             </a>
           </>
         )}

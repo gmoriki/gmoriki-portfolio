@@ -1,0 +1,152 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: gmoriki.com private consultation intake (Tokyo region, 90-day TTL, Turnstile, Amazon SES)
+
+Parameters:
+  AllowedOrigins:
+    Type: String
+    Default: https://gmoriki.com
+  FromEmail:
+    Type: String
+    Description: Verified Amazon SES sender address (e.g. work@gmoriki.com or contact@mail.gmoriki.com)
+  ToEmail:
+    Type: String
+    Default: info@gmoriki.com
+  TurnstileSecretParam:
+    Type: String
+    Default: /gmoriki-contact/turnstile-secret
+  CustomDomainName:
+    Type: String
+    Default: ""
+  CertificateArn:
+    Type: String
+    Default: ""
+
+Conditions:
+  UseCustomDomain: !And
+    - !Not [!Equals [!Ref CustomDomainName, ""]]
+    - !Not [!Equals [!Ref CertificateArn, ""]]
+
+Resources:
+  ContactTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  ContactApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DisableExecuteApiEndpoint: !If [UseCustomDomain, true, false]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  ContactCustomDomain:
+    Condition: UseCustomDomain
+    Type: AWS::ApiGatewayV2::DomainName
+    Properties:
+      DomainName: !Ref CustomDomainName
+      DomainNameConfigurations:
+        - CertificateArn: !Ref CertificateArn
+          EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
+
+  ContactCustomMapping:
+    Condition: UseCustomDomain
+    Type: AWS::ApiGatewayV2::ApiMapping
+    Properties:
+      DomainName: !Ref ContactCustomDomain
+      Stage: $default
+      ApiId: !Ref ContactApi
+
+  ContactLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-intake
+      RetentionInDays: 30
+
+  ContactFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: ContactLogs
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-intake
+      CodeUri: src/
+      Handler: runtime.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      MemorySize: 256
+      Timeout: 15
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContactTable
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+          FROM_EMAIL: !Ref FromEmail
+          TO_EMAIL: !Ref ToEmail
+          TURNSTILE_SECRET_PARAM: !Ref TurnstileSecretParam
+          MAX_PER_HOUR: "10"
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Sid: WriteInquiryAndRate
+              Effect: Allow
+              Action:
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+              Resource: !GetAtt ContactTable.Arn
+            - Sid: ReadTurnstileSecret
+              Effect: Allow
+              Action:
+                - ssm:GetParameter
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TurnstileSecretParam}
+            - Sid: SendNotificationEmail
+              Effect: Allow
+              Action:
+                - ses:SendEmail
+              Resource:
+                - !Sub
+                    - arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${SenderDomain}
+                    - SenderDomain: !Select [1, !Split ["@", !Ref FromEmail]]
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${FromEmail}
+                - !Sub arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${ToEmail}
+                - !Sub
+                    - arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/${RecipientDomain}
+                    - RecipientDomain: !Select [1, !Split ["@", !Ref ToEmail]]
+              Condition:
+                StringEquals:
+                  ses:FromAddress: !Ref FromEmail
+                ForAllValues:StringEquals:
+                  ses:Recipients:
+                    - !Ref ToEmail
+                "Null":
+                  ses:Recipients: "false"
+      Events:
+        PostContact:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ContactApi
+            Method: POST
+            Path: /contact
+        OptionsContact:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ContactApi
+            Method: OPTIONS
+            Path: /contact
+
+Outputs:
+  ApiEndpoint:
+    Value: !Sub https://${ContactApi}.execute-api.${AWS::Region}.amazonaws.com/contact
+  DnsTarget:
+    Condition: UseCustomDomain
+    Value: !GetAtt ContactCustomDomain.RegionalDomainName

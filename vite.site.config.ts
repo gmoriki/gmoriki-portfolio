@@ -25,7 +25,16 @@ export default defineConfig({
   appType: "mpa",
   publicDir: false,
   envDir: false,
-  define: { "import.meta.env.VITE_PUBLIC_SITE": JSON.stringify("true") },
+  define: {
+    "import.meta.env.VITE_PUBLIC_SITE": JSON.stringify("true"),
+    "import.meta.env.VITE_CONTACT_ENDPOINT": JSON.stringify(
+      process.env.VITE_CONTACT_ENDPOINT ??
+        "https://cql62s8acg.execute-api.ap-northeast-1.amazonaws.com/contact"
+    ),
+    "import.meta.env.VITE_TURNSTILE_SITE_KEY": JSON.stringify(
+      process.env.VITE_TURNSTILE_SITE_KEY ?? "0x4AAAAAAG46ocZZs2uhu0gx"
+    ),
+  },
   plugins: [
     react(),
     {

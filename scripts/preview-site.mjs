@@ -1,13 +1,16 @@
-// Local preview of the exact GitHub Pages artifact, including directory URLs and 404.
+// Local preview of the exact GitHub Pages artifact, including directory URLs, 404,
+// and an optional local trial handler for the consultation form (no external mail sent).
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { handleContactRequest } from "../infra/contact-mail/src/contact-api.mjs";
 
 const root = path.resolve(
   fileURLToPath(new URL("../dist/public/", import.meta.url))
 );
+const host = process.env.HOST || "127.0.0.1";
 const port = Number(process.env.PORT || 4184);
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -17,19 +20,66 @@ const types = {
   ".webp": "image/webp",
   ".jpg": "image/jpeg",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
   ".xml": "application/xml",
   ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
 };
 await stat(path.join(root, "index.html"));
 
+const trialRates = new Map();
+const trialMailbox = [];
+
 createServer(async (request, response) => {
   try {
+    const url = new URL(request.url, `http://${request.headers.host || "127.0.0.1"}`);
+    const pathname = decodeURIComponent(url.pathname);
+
+    if (
+      pathname === "/__local_contact__" &&
+      ["POST", "OPTIONS"].includes(request.method)
+    ) {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const body = Buffer.concat(chunks).toString("utf8");
+      const origin = request.headers.origin || "";
+      const out = await handleContactRequest(
+        {
+          method: request.method,
+          sourceIp: request.socket.remoteAddress || "127.0.0.1",
+          headers: request.headers,
+          body,
+        },
+        {
+          now: () => Math.floor(Date.now() / 1000),
+          allowedOrigins: origin ? [origin] : ["http://127.0.0.1:4184"],
+          maxPerHour: 30,
+          localTrial: true,
+          async checkRateLimit(key, max) {
+            const n = (trialRates.get(key) || 0) + 1;
+            if (n > max) return false;
+            trialRates.set(key, n);
+            return true;
+          },
+          async verifyTurnstile() {
+            return true;
+          },
+          async saveInquiry(record) {
+            trialMailbox.push(record);
+          },
+          async sendMail() {
+            // Local trial mode never sends external emails.
+          },
+        }
+      );
+      response.writeHead(out.statusCode, out.headers);
+      return response.end(out.body);
+    }
+
     if (!["GET", "HEAD"].includes(request.method)) {
       response.writeHead(405, { Allow: "GET, HEAD" });
       return response.end();
     }
-    const url = new URL(request.url, "http://127.0.0.1");
-    const pathname = decodeURIComponent(url.pathname);
     let file = path.resolve(root, "." + pathname);
     if (
       (file !== root && !file.startsWith(root + path.sep)) ||
@@ -61,6 +111,6 @@ createServer(async (request, response) => {
     response.writeHead(400);
     response.end("Bad request");
   }
-}).listen(port, "127.0.0.1", () =>
-  console.log(`Public site preview: http://127.0.0.1:${port}/`)
+}).listen(port, host, () =>
+  console.log(`Public site preview: http://${host}:${port}/`)
 );
