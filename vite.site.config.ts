@@ -25,6 +25,11 @@ export default defineConfig({
   appType: "mpa",
   publicDir: false,
   envDir: false,
+  resolve: {
+    alias: {
+      "@": path.resolve(project, "client/src"),
+    },
+  },
   define: {
     "import.meta.env.VITE_PUBLIC_SITE": JSON.stringify("true"),
     "import.meta.env.VITE_CONTACT_ENDPOINT": JSON.stringify(
@@ -33,6 +38,10 @@ export default defineConfig({
     ),
     "import.meta.env.VITE_TURNSTILE_SITE_KEY": JSON.stringify(
       process.env.VITE_TURNSTILE_SITE_KEY ?? "0x4AAAAAAG46ocZZs2uhu0gx"
+    ),
+    "import.meta.env.VITE_TSUNAGU_ENDPOINT": JSON.stringify(
+      process.env.VITE_TSUNAGU_ENDPOINT ??
+        "https://gmoriki-tsunagu-ai.gingiragin.workers.dev/api/ask"
     ),
   },
   plugins: [
