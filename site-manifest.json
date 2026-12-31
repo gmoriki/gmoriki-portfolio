@@ -2,7 +2,7 @@
   "origin": "https://gmoriki.com",
   "socialImage": {
     "source": "redesign/social-card.png",
-    "alt": "gmoriki"
+    "alt": "gmoriki — 森木銀河｜職場としての大学に、AI人材育成を。"
   },
   "pages": [
     {
@@ -26,7 +26,6 @@
   ],
   "assets": [
     "CNAME",
-    "logo.png",
     "gmoriki-favicon.svg",
     "apple-touch-icon-180x180.png",
     "gmoriki-wordmark-light.svg",
@@ -38,9 +37,6 @@
     "fonts/OFL.txt",
     "redesign/marks/aramashi-mark.svg",
     "redesign/portrait.webp",
-    "redesign/viewer-detail.png",
-    "redesign/viewer-mobile.png",
-    "redesign/governance-detail.jpg",
     "redesign/social-card.png",
     "redesign/captures/aramashi-mobile.webp",
     "redesign/captures/aramashi.webp",

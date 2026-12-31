@@ -11,7 +11,6 @@ client/public/fonts/gen-interface-jp-ui-400.woff2
 client/public/fonts/gen-interface-jp-ui-700.woff2
 client/public/gmoriki-favicon.svg
 client/public/gmoriki-wordmark-light.svg
-client/public/logo.png
 client/public/redesign/captures/aramashi-mobile.webp
 client/public/redesign/captures/aramashi.webp
 client/public/redesign/captures/hokudai-12.webp
@@ -23,12 +22,11 @@ client/public/redesign/embeds/hokudai-12.webp
 client/public/redesign/embeds/hokudai-40.webp
 client/public/redesign/embeds/hokudai-specimen.html
 client/public/redesign/embeds/ryukoku-specimen.html
-client/public/redesign/governance-detail.jpg
 client/public/redesign/marks/aramashi-mark.svg
 client/public/redesign/portrait.webp
 client/public/redesign/social-card.png
-client/public/redesign/viewer-detail.png
-client/public/redesign/viewer-mobile.png
+client/public/redesign/tsunagu-dot-light.svg
+client/public/redesign/tsunagu.webp
 client/site/404.html
 client/site/index.html
 client/site/profile/index.html
@@ -41,6 +39,7 @@ client/src/redesign/PracticeMap.tsx
 client/src/redesign/ProfilePage.tsx
 client/src/redesign/SlideSpecimen.tsx
 client/src/redesign/ToolPicture.tsx
+client/src/redesign/TsunaguWidget.tsx
 client/src/redesign/WorksPage.tsx
 client/src/redesign/activity-index.ts
 client/src/redesign/green-interactions.css
@@ -56,6 +55,7 @@ client/src/redesign/site-paths.ts
 client/src/redesign/site.tsx
 client/src/redesign/style.css
 client/src/redesign/tonari-tokens.css
+client/src/redesign/tsunagu-widget.css
 client/src/redesign/works-page.css
 infra/contact-mail/DEPLOY.md
 infra/contact-mail/src/contact-api.mjs

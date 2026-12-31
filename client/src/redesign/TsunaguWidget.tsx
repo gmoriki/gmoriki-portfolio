@@ -2,19 +2,13 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
+  ArrowRight,
   ArrowUp,
-  ArrowUpRight,
   Loader2,
   RotateCcw,
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Textarea } from "@/components/ui/textarea";
-import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
-import { cn } from "@/lib/utils";
 import widgetCss from "./tsunagu-widget.css?inline";
 
 const TSUNAGU_ENDPOINT =
@@ -114,17 +108,16 @@ function TsunaguWidgetBody() {
     }
   }, []);
 
-  const scrollWrapRef = React.useRef<HTMLDivElement>(null);
+  const scrollBodyRef = React.useRef<HTMLDivElement>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const launcherRef = React.useRef<HTMLButtonElement>(null);
+  const restoreLauncherFocusRef = React.useRef(false);
 
   const hasConversation = entries.length > 0;
 
   const scrollToBottom = React.useCallback(() => {
     requestAnimationFrame(() => {
-      const viewport = scrollWrapRef.current?.querySelector(
-        "[data-radix-scroll-area-viewport]"
-      ) as HTMLDivElement | null;
+      const viewport = scrollBodyRef.current;
       if (viewport) {
         viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
       }
@@ -132,24 +125,31 @@ function TsunaguWidgetBody() {
   }, []);
 
   React.useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        requestAnimationFrame(() => launcherRef.current?.focus());
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const id = requestAnimationFrame(() => textareaRef.current?.focus());
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      cancelAnimationFrame(id);
-    };
+    if (open) {
+      const id = requestAnimationFrame(() => textareaRef.current?.focus());
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          restoreLauncherFocusRef.current = true;
+          setOpen(false);
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        window.removeEventListener("keydown", onKeyDown);
+        cancelAnimationFrame(id);
+      };
+    }
+
+    if (restoreLauncherFocusRef.current) {
+      restoreLauncherFocusRef.current = false;
+      const id = requestAnimationFrame(() => launcherRef.current?.focus());
+      return () => cancelAnimationFrame(id);
+    }
   }, [open]);
 
   const handleClose = () => {
+    restoreLauncherFocusRef.current = true;
     setOpen(false);
-    requestAnimationFrame(() => launcherRef.current?.focus());
   };
 
   const handleReset = () => {
@@ -236,6 +236,10 @@ function TsunaguWidgetBody() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Escape") {
+      e.stopPropagation();
+    }
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void ask(input);
@@ -246,6 +250,7 @@ function TsunaguWidgetBody() {
     const target = document.getElementById("contact");
     if (target) {
       e.preventDefault();
+      restoreLauncherFocusRef.current = false;
       setOpen(false);
       target.scrollIntoView({ behavior: "smooth" });
     }
@@ -253,64 +258,56 @@ function TsunaguWidgetBody() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-50 font-sans text-foreground"
-        aria-label="つなぐさん案内ウィジェット"
-      >
-        <AnimatePresence mode="wait" initial={false}>
+      <div className="tw-dock" aria-label="つなぐさん案内ウィジェット">
+        <AnimatePresence initial={false}>
           {!open ? (
             <motion.div
               key="launcher"
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.16, ease: EASE }}
-              className="group relative flex items-center"
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.14, ease: EASE }}
+              className="tw-launcher-wrap"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none mr-2.5 hidden sm:inline-flex items-center rounded-full border border-border/80 bg-card/95 px-3 py-1 text-xs text-foreground/85 shadow-sm opacity-0 translate-x-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0"
-              >
+              <span aria-hidden="true" className="tw-launcher-hint">
                 つなぐと話す
               </span>
-              <Button
+              <button
                 ref={launcherRef}
                 type="button"
-                variant="outline"
-                size="icon-lg"
                 onClick={() => setOpen(true)}
                 aria-expanded={false}
                 aria-label="つなぐと話す"
-                className="size-[52px] rounded-2xl border-border bg-card shadow-[0_6px_22px_-6px_rgba(23,27,24,0.18),0_1px_3px_rgba(23,27,24,0.06)] hover:border-foreground/25 hover:bg-card hover:-translate-y-0.5 transition-all duration-150"
+                className="tw-launcher"
               >
                 <img
                   src="/redesign/tsunagu-dot-light.svg"
                   alt=""
                   width={32}
                   height={32}
-                  className="size-8 select-none"
+                  className="tw-launcher-icon"
                 />
-              </Button>
+              </button>
             </motion.div>
           ) : (
             <motion.div
               key="panel"
-              initial={{ opacity: 0, y: 12, scale: 0.97 }}
+              initial={{ opacity: 0, y: 10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.97 }}
-              transition={{ duration: 0.2, ease: EASE }}
-              style={{ transformOrigin: "bottom right" }}
+              exit={{ opacity: 0, y: 8, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: EASE }}
+              className="tw-panel-motion"
             >
-              <Card
+              <section
                 role="dialog"
                 aria-label="つなぐとの対話"
-                className="w-[min(416px,calc(100vw-24px))] h-[min(620px,calc(100svh-44px))] gap-0 py-0 overflow-hidden border-border/90 bg-card shadow-[0_24px_60px_-18px_rgba(23,27,24,0.22),0_2px_8px_rgba(23,27,24,0.06)] rounded-2xl flex flex-col"
+                className="tw-panel"
               >
-                <header className="flex items-center justify-between px-4 h-12 shrink-0">
+                <header className="tw-header">
                   <button
                     type="button"
                     onClick={() => setSwayTick(n => n + 1)}
-                    className="inline-flex items-center gap-2 rounded-lg py-1 pr-2 -ml-1 hover:bg-secondary/70 transition-colors"
+                    className="tw-brand-btn"
                     aria-label="つなぐ"
                   >
                     <motion.img
@@ -326,232 +323,209 @@ function TsunaguWidgetBody() {
                           : undefined
                       }
                       transition={{ duration: 0.2, ease: EASE }}
-                      className="size-[22px] select-none"
+                      className="tw-brand-icon"
                     />
-                    <span className="text-[14px] font-semibold tracking-[-0.01em] text-foreground">
-                      つなぐ
-                    </span>
+                    <span className="tw-brand-name">つなぐ</span>
                   </button>
 
-                  <div className="flex items-center gap-0.5">
+                  <div className="tw-header-actions">
                     {hasConversation && (
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon-sm"
                         onClick={handleReset}
                         title="はじめから"
                         aria-label="はじめから"
-                        className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+                        className="tw-icon-btn"
                       >
-                        <RotateCcw className="size-3.5" />
-                      </Button>
+                        <RotateCcw className="tw-icon-sm" />
+                      </button>
                     )}
                     {debugEnabled && (
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon-sm"
                         onClick={() => setLabOpen(v => !v)}
                         title="検証情報"
                         aria-label="検証情報"
                         aria-expanded={labOpen}
-                        className={cn(
-                          "size-8 rounded-full text-muted-foreground/70 hover:text-foreground hover:bg-secondary/80",
-                          labOpen && "bg-secondary text-foreground"
-                        )}
+                        className={`tw-icon-btn${labOpen ? " is-active" : ""}`}
                       >
-                        <SlidersHorizontal className="size-3.5" />
-                      </Button>
+                        <SlidersHorizontal className="tw-icon-sm" />
+                      </button>
                     )}
-                    <Button
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="icon-sm"
                       onClick={handleClose}
                       title="閉じる"
                       aria-label="閉じる"
-                      className="size-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+                      className="tw-icon-btn"
                     >
-                      <X className="size-4" />
-                    </Button>
+                      <X className="tw-icon-md" />
+                    </button>
                   </div>
                 </header>
 
-                {debugEnabled && (
-                  <Collapsible open={labOpen} onOpenChange={setLabOpen}>
-                    <CollapsibleContent className="border-y border-border/70 bg-secondary/50 px-4 py-2 text-[11px] text-muted-foreground shrink-0">
-                      {lastResult?.usage ? (
-                        <p className="tabular-nums text-foreground/80">
-                          {lastResult.mode} ·{" "}
-                          {lastResult.usage.neurons.toFixed(2)} Neurons（
-                          {lastResult.usage.promptTokens}+
-                          {lastResult.usage.completionTokens} tok）· 1日約
-                          {lastResult.usage.answersPerDay ?? "—"}回
-                        </p>
-                      ) : (
-                        <p>話しかけると実測 Neurons がここに表示されます。</p>
-                      )}
-                    </CollapsibleContent>
-                  </Collapsible>
+                {debugEnabled && labOpen && (
+                  <div className="tw-debug">
+                    {lastResult?.usage ? (
+                      <p className="tw-tabular">
+                        {lastResult.mode} ·{" "}
+                        {lastResult.usage.neurons.toFixed(2)} Neurons（
+                        {lastResult.usage.promptTokens}+
+                        {lastResult.usage.completionTokens} tok）· 1日約
+                        {lastResult.usage.answersPerDay ?? "—"}回
+                      </p>
+                    ) : (
+                      <p>話しかけると実測 Neurons がここに表示されます。</p>
+                    )}
+                  </div>
                 )}
 
-                <div
-                  ref={scrollWrapRef}
-                  className="flex-1 min-h-0 overflow-hidden"
-                >
-                  <ScrollArea className="h-full">
-                    {!hasConversation ? (
-                      <div className="flex min-h-full flex-col justify-between px-5 pt-6 pb-4">
-                        <div className="flex flex-col items-start gap-4">
-                          <img
-                            src="/redesign/tsunagu.webp"
-                            alt="木の丸いすに座るつなぐさん"
-                            width={74}
-                            height={99}
-                            className="h-[92px] w-auto select-none"
-                          />
-                          <div className="space-y-1.5">
-                            <p className="text-[15px] font-medium tracking-[-0.01em] text-foreground">
-                              こんにちは、つなぐです。
-                            </p>
-                            <p className="text-[13.5px] leading-[1.8] text-muted-foreground">
-                              {GREETING}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mt-6 space-y-1.5">
-                          <p className="text-[11px] tracking-[0.04em] text-muted-foreground/80 mb-2">
-                            たとえばこんなこと
+                <div ref={scrollBodyRef} className="tw-body">
+                  {!hasConversation ? (
+                    <div className="tw-empty">
+                      <div className="tw-intro">
+                        <img
+                          src="/redesign/tsunagu.webp"
+                          alt="木の丸いすに座るつなぐさん"
+                          width={74}
+                          height={99}
+                          className="tw-figure"
+                        />
+                        <div className="tw-intro-copy">
+                          <p className="tw-intro-title">
+                            こんにちは、つなぐです。
                           </p>
-                          <div className="flex flex-col divide-y divide-border/50 border-t border-border/50">
-                            {SAMPLES.map(q => (
-                              <button
-                                key={q}
-                                type="button"
-                                disabled={pending}
-                                onClick={() => void ask(q)}
-                                className="group flex items-center justify-between gap-2 py-2 text-left text-[13px] text-foreground/85 hover:text-primary transition-colors disabled:opacity-50"
-                              >
-                                <span className="leading-snug">{q}</span>
-                                <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground/50 group-hover:text-primary transition-colors" />
-                              </button>
-                            ))}
-                          </div>
+                          <p className="tw-intro-text">{GREETING}</p>
                         </div>
                       </div>
-                    ) : (
-                      <div
-                        className="flex flex-col gap-5 px-5 pt-2 pb-5"
-                        aria-live="polite"
-                      >
-                        {entries.map(entry =>
-                          entry.role === "user" ? (
-                            <div key={entry.id} className="flex justify-end">
-                              <div className="max-w-[82%] rounded-[18px] rounded-br-[4px] bg-secondary px-4 py-2 text-[14px] leading-[1.7] text-foreground whitespace-pre-wrap break-words">
-                                {entry.content}
-                              </div>
-                            </div>
-                          ) : (
-                            <div key={entry.id} className="space-y-3">
-                              <div className="flex items-start gap-2.5">
-                                <img
-                                  src="/redesign/tsunagu-dot-light.svg"
-                                  alt=""
-                                  width={18}
-                                  height={18}
-                                  className="mt-1 size-[18px] shrink-0 select-none opacity-90"
-                                />
-                                <div className="min-w-0 flex-1 space-y-3">
-                                  <p className="text-[14.5px] leading-[1.85] text-foreground whitespace-pre-wrap break-words">
-                                    {entry.content}
-                                  </p>
 
-                                  {entry.sources &&
-                                    entry.sources.length > 0 && (
-                                      <div className="space-y-1.5 pt-0.5">
-                                        <p className="text-[11px] text-muted-foreground/85">
-                                          {SOURCE_LABELS[
-                                            entry.sourcesRole ?? "nearby"
-                                          ] ?? "近い記録"}
-                                        </p>
-                                        <div className="flex flex-wrap gap-1.5">
-                                          {entry.sources.map(src => {
-                                            const href = safeHref(src.url);
-                                            const content = (
-                                              <>
-                                                <span className="size-1.5 rounded-full bg-primary/70 shrink-0" />
-                                                <span className="text-muted-foreground shrink-0">
-                                                  {src.label}
-                                                </span>
-                                                <span className="truncate max-w-[210px] text-foreground/90 font-medium">
-                                                  {src.title}
-                                                </span>
-                                                <ArrowUpRight className="size-3 shrink-0 text-muted-foreground/70" />
-                                              </>
-                                            );
-                                            return href ? (
-                                              <a
-                                                key={src.id}
-                                                href={href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                title={
-                                                  src.date
-                                                    ? `${src.title}（${src.date}）`
-                                                    : src.title
-                                                }
-                                                className="inline-flex items-center gap-1.5 max-w-full rounded-full border border-border/80 bg-secondary/45 px-2.5 py-1 text-[11.5px] leading-none hover:border-primary/45 hover:bg-accent/60 transition-colors"
-                                              >
-                                                {content}
-                                              </a>
-                                            ) : (
-                                              <span
-                                                key={src.id}
-                                                className="inline-flex items-center gap-1.5 max-w-full rounded-full border border-border/80 bg-secondary/45 px-2.5 py-1 text-[11.5px] leading-none"
-                                              >
-                                                {content}
-                                              </span>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                  {entry.showContact && (
-                                    <a
-                                      href="/#contact"
-                                      onClick={handleContactJump}
-                                      className="inline-flex items-center gap-1 text-[12px] text-primary hover:underline underline-offset-4"
-                                    >
-                                      <span>森木さんへの問い合わせ先を見る</span>
-                                      <ArrowUpRight className="size-3" />
-                                    </a>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          )
-                        )}
-
-                        {pending && (
-                          <div className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
-                            <Loader2 className="size-3.5 animate-spin text-primary/70" />
-                            <span>記録をたどっています…</span>
-                          </div>
-                        )}
+                      <div className="tw-samples">
+                        <p className="tw-samples-label">たとえばこんなこと</p>
+                        <div className="tw-samples-list">
+                          {SAMPLES.map(q => (
+                            <button
+                              key={q}
+                              type="button"
+                              disabled={pending}
+                              onClick={() => void ask(q)}
+                              className="tw-sample-btn"
+                            >
+                              <span>{q}</span>
+                              <ArrowRight
+                                className="tw-sample-arrow"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    )}
-                  </ScrollArea>
+                    </div>
+                  ) : (
+                    <div className="tw-thread" aria-live="polite">
+                      {entries.map(entry =>
+                        entry.role === "user" ? (
+                          <div key={entry.id} className="tw-user-row">
+                            <div className="tw-user-bubble">
+                              {entry.content}
+                            </div>
+                          </div>
+                        ) : (
+                          <div key={entry.id} className="tw-assistant-row">
+                            <img
+                              src="/redesign/tsunagu-dot-light.svg"
+                              alt=""
+                              width={18}
+                              height={18}
+                              className="tw-assistant-icon"
+                            />
+                            <div className="tw-assistant-body">
+                              <p className="tw-assistant-text">
+                                {entry.content}
+                              </p>
+
+                              {entry.sources && entry.sources.length > 0 && (
+                                <div className="tw-sources">
+                                  <p className="tw-sources-label">
+                                    {SOURCE_LABELS[
+                                      entry.sourcesRole ?? "nearby"
+                                    ] ?? "近い記録"}
+                                  </p>
+                                  <div className="tw-sources-list">
+                                    {entry.sources.map(src => {
+                                      const href = safeHref(src.url);
+                                      const content = (
+                                        <>
+                                          <span
+                                            className="tw-source-dot"
+                                            aria-hidden="true"
+                                          />
+                                          <span className="tw-source-kind">
+                                            {src.label}
+                                          </span>
+                                          <span className="tw-source-title">
+                                            {src.title}
+                                          </span>
+                                        </>
+                                      );
+                                      return href ? (
+                                        <a
+                                          key={src.id}
+                                          href={href}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title={
+                                            src.date
+                                              ? `${src.title}（${src.date}）`
+                                              : src.title
+                                          }
+                                          className="tw-source-chip"
+                                        >
+                                          {content}
+                                        </a>
+                                      ) : (
+                                        <span
+                                          key={src.id}
+                                          className="tw-source-chip"
+                                        >
+                                          {content}
+                                        </span>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+
+                              {entry.showContact && (
+                                <a
+                                  href="/#contact"
+                                  onClick={handleContactJump}
+                                  className="tw-contact-link"
+                                >
+                                  <span>森木さんへの問い合わせ先を見る</span>
+                                  <ArrowRight
+                                    className="tw-contact-arrow"
+                                    aria-hidden="true"
+                                  />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      )}
+
+                      {pending && (
+                        <div className="tw-pending">
+                          <Loader2 className="tw-spin" aria-hidden="true" />
+                          <span>記録をたどっています…</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                <div className="px-3.5 pb-3.5 pt-2 shrink-0 bg-gradient-to-t from-card via-card to-transparent">
-                  <form
-                    onSubmit={handleSubmit}
-                    className="flex items-end gap-2 rounded-[22px] border border-input/90 bg-background pl-3.5 pr-1.5 py-1.5 shadow-[0_2px_10px_-4px_rgba(23,27,24,0.09)] focus-within:border-primary/55 transition-colors"
-                  >
-                    <Textarea
+                <div className="tw-composer-wrap">
+                  <form onSubmit={handleSubmit} className="tw-composer">
+                    <textarea
                       ref={textareaRef}
                       value={input}
                       onChange={e => setInput(e.target.value)}
@@ -561,29 +535,23 @@ function TsunaguWidgetBody() {
                       disabled={pending}
                       placeholder="つなぐに話しかける"
                       aria-label="つなぐへの話しかけ"
-                      className="min-h-8 max-h-24 flex-1 resize-none border-0 bg-transparent px-0.5 py-1.5 text-[14px] leading-snug shadow-none focus-visible:ring-0 focus-visible:border-0 placeholder:text-muted-foreground/75"
+                      className="tw-input"
                     />
-                    <Button
+                    <button
                       type="submit"
-                      size="icon"
                       disabled={!input.trim() || pending}
                       aria-label="送信"
-                      className={cn(
-                        "size-8 shrink-0 rounded-full transition-colors",
-                        input.trim() && !pending
-                          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                          : "bg-secondary text-muted-foreground/60 hover:bg-secondary"
-                      )}
+                      className={`tw-send${input.trim() && !pending ? " is-ready" : ""}`}
                     >
                       {pending ? (
-                        <Loader2 className="size-4 animate-spin" />
+                        <Loader2 className="tw-spin-sm" aria-hidden="true" />
                       ) : (
-                        <ArrowUp className="size-4 stroke-[2.2]" />
+                        <ArrowUp className="tw-send-icon" aria-hidden="true" />
                       )}
-                    </Button>
+                    </button>
                   </form>
                 </div>
-              </Card>
+              </section>
             </motion.div>
           )}
         </AnimatePresence>

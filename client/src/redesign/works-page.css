@@ -329,6 +329,17 @@
   line-height: 1.9;
   margin-top: 10px;
 }
+.lab-entry {
+  margin-top: 40px;
+}
+.site-entry h4 a.lab-entry__title-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.site-entry h4 a.lab-entry__title-link:hover {
+  text-decoration: none;
+}
 .sites-collection {
   margin-top: 100px;
 }
@@ -907,6 +918,9 @@
   }
   .tool-pair h3 {
     font-size: 29px;
+  }
+  .lab-entry {
+    margin-top: 28px;
   }
   .sites-collection {
     margin-top: 76px;

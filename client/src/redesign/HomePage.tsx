@@ -3,6 +3,7 @@ import { projects as works, type ProjectItem } from "./projects";
 import {
   Arrow,
   Footer,
+  LabWordmark,
   Navigation,
   Wordmark,
   type WordmarkTypeface,
@@ -221,6 +222,18 @@ export function HomePage({ typeface }: { typeface?: WordmarkTypeface }) {
             <div className="about-links">
               <a className="text-link" href={sitePaths.profile}>
                 プロフィール・経歴
+                <Arrow />
+              </a>
+              <a
+                className="text-link about-lab-link"
+                href="https://lab.gmoriki.com/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="about-lab-link__label">
+                  <LabWordmark size="inline" />
+                  <span className="about-lab-link__sub">公開実験場</span>
+                </span>
                 <Arrow />
               </a>
               <a

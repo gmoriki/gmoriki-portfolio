@@ -958,6 +958,26 @@ export const works: WorkItem[] = [
     tags: ["講演"],
     description: "教員を対象としたオンライン講演。",
   },
+  {
+    date: "2026年12月26日",
+    title: "大学教員のためのAI論点マップ",
+    organization: "gmorikiラボ",
+    description:
+      "生成AIをめぐって大学教員が授業で直面する課題・解決策・注意点・背景の87論点を、一次資料と他大学事例つきでたどれる論点マップ。",
+    link: "https://lab.gmoriki.com/faculty-ai-issue-map/",
+    linkLabel: "論点マップを開く",
+    tags: ["公開ツール", "プロダクト", "gmorikiラボ"],
+  },
+  {
+    date: "2026年12月29日",
+    title: "全大学がNo.1",
+    organization: "gmorikiラボ",
+    description:
+      "日本の819校すべてが日本一になる部門で遊べるクイズと図鑑。",
+    link: "https://lab.gmoriki.com/all-univ-no1/",
+    linkLabel: "クイズと図鑑を開く",
+    tags: ["公開ツール", "プロダクト", "gmorikiラボ"],
+  },
 
   // ---- ここから下に新しい実績を追加 ----
   // {

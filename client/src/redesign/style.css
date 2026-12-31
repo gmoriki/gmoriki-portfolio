@@ -566,6 +566,107 @@ img {
   font-size: 15px;
   color: var(--muted);
 }
+.about-lab-link__label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.about-lab-link__sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* gmorikiラボ ブロック文字マーク（lab.gmoriki.com の紙と活版ブロックの可愛げ） */
+.lab-wordmark {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+}
+.lab-wordmark__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lab-wordmark__tiles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--lu) * 4.5) calc(var(--lu) * 3.8);
+  padding: 2px 3px 4px 1px;
+}
+.lab-wordmark__row {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--lu) * 2.6);
+}
+.lab-wordmark--heading {
+  --lu: 1.05px;
+  --lb: 1.75px;
+  --ld: 2.5px;
+}
+.lab-wordmark--inline {
+  --lu: 0.7px;
+  --lb: 1.4px;
+  --ld: 1.8px;
+}
+.lab-wordmark--compact {
+  --lu: 0.56px;
+  --lb: 1.25px;
+  --ld: 1.5px;
+}
+.lab-tile {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--lu) * (var(--gw) + 12));
+  height: calc(var(--lu) * 34);
+  border: var(--lb) solid #1d211d;
+  border-radius: 3.5px;
+  background: #fcfaf2;
+  color: #1d211d;
+  rotate: var(--tilt);
+  box-shadow: var(--ld) var(--ld) 0 #1d211d;
+  transition:
+    translate 150ms var(--tn-ease),
+    box-shadow 150ms var(--tn-ease);
+}
+.lab-tile svg {
+  display: block;
+  width: calc(var(--lu) * var(--gw));
+  height: calc(var(--lu) * var(--gh));
+}
+.lab-tile.is-sun {
+  background: #f4d146;
+}
+.lab-tile.is-green {
+  background: #165940;
+  color: #fcfaf2;
+}
+.lab-tile.is-rose {
+  background: #c43e72;
+  color: #fcfaf2;
+}
+@media (hover: hover) {
+  a:hover .lab-tile,
+  a:focus-visible .lab-tile {
+    translate: -0.75px -1.5px;
+    box-shadow: calc(var(--ld) + 1px) calc(var(--ld) + 1.5px) 0 #1d211d;
+  }
+}
+a:active .lab-tile {
+  translate: var(--ld) var(--ld);
+  box-shadow: 0 0 0 #1d211d;
+  transition-duration: 50ms;
+}
+.footer-lab-link {
+  text-decoration: none !important;
+}
 
 .contact {
   margin-inline: var(--gutter);
@@ -936,6 +1037,7 @@ footer a:hover {
   }
   footer {
     flex-wrap: wrap;
+    padding-bottom: 96px;
   }
   .poc-note {
     display: none;
@@ -1133,7 +1235,7 @@ footer a:hover {
     font-size: 16px;
   }
   footer {
-    padding: 26px var(--gutter);
+    padding: 26px var(--gutter) 84px;
     gap: 20px;
     font-size: 13px;
   }

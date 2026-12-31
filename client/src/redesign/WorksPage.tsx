@@ -8,7 +8,13 @@ import {
   type IndexRow,
 } from "./activity-index";
 import { PracticeMap, practiceRegions } from "./PracticeMap";
-import { Arrow, Footer, Navigation, contactAvailability } from "./site";
+import {
+  Arrow,
+  Footer,
+  LabWordmark,
+  Navigation,
+  contactAvailability,
+} from "./site";
 import { projects } from "./projects";
 import { ToolPicture } from "./ToolPicture";
 import { publishedSites } from "./published-sites";
@@ -34,6 +40,8 @@ const stories = storyOrder.map(({ id, layout }) => ({
   layout,
 }));
 
+const INITIAL_VISIBLE_COUNT = 10;
+
 const years = [...new Set(indexRows.map(item => item.date.slice(0, 4)))]
   .sort()
   .reverse();
@@ -44,6 +52,7 @@ const otherTools = indexRows.filter(
     item.kind === "公開ツール" &&
     item.href &&
     !item.tags.includes("P4Us") &&
+    !item.tags.includes("gmorikiラボ") &&
     !toolProjects.some(project => project.href === item.href)
 );
 
@@ -99,11 +108,14 @@ export function WorksPage() {
   const [kind, setKind] = useState("");
   const [year, setYear] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "timeline">("table");
-  const [visibleCount, setVisibleCount] = useState(14);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
+      const target =
+        ((event.composedPath?.()[0] as HTMLElement | undefined) ??
+          (event.target as HTMLElement | null)) ||
+        null;
       const inField =
         target &&
         (target.tagName === "INPUT" ||
@@ -174,14 +186,14 @@ export function WorksPage() {
 
   function selectRegion(value: number | null) {
     setRegion(value);
-    setVisibleCount(14);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
   }
   function clearFilters() {
     setRegion(null);
     setQuery("");
     setKind("");
     setYear("");
-    setVisibleCount(14);
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
   }
 
   return (
@@ -296,7 +308,7 @@ export function WorksPage() {
                   setQuery("");
                   setKind("");
                   setYear("");
-                  setVisibleCount(14);
+                  setVisibleCount(INITIAL_VISIBLE_COUNT);
                 }}
               >
                 {regionInfo
@@ -376,6 +388,24 @@ export function WorksPage() {
               </a>
             ))}
           </div>
+          <article className="site-entry lab-entry" id="lab">
+            <p className="site-context">公開実験場</p>
+            <div className="site-entry-body">
+              <h4>
+                <a
+                  className="lab-entry__title-link"
+                  href="https://lab.gmoriki.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <LabWordmark size="heading" />
+                </a>
+              </h4>
+              <p className="site-description">
+                考えていることや仮説を、動く形にして外へ置く場。「全大学がNo.1」や「大学教員のためのAI論点マップ」など、試作した図解やマップを公開。
+              </p>
+            </div>
+          </article>
           <section
             className="sites-collection"
             id="sites"
@@ -464,7 +494,7 @@ export function WorksPage() {
                 value={query}
                 onChange={event => {
                   setQuery(event.target.value);
-                  setVisibleCount(14);
+                  setVisibleCount(INITIAL_VISIBLE_COUNT);
                 }}
               />
             </label>
@@ -474,7 +504,7 @@ export function WorksPage() {
                 value={year}
                 onChange={event => {
                   setYear(event.target.value);
-                  setVisibleCount(14);
+                  setVisibleCount(INITIAL_VISIBLE_COUNT);
                 }}
               >
                 <option value="">すべて</option>
@@ -496,7 +526,7 @@ export function WorksPage() {
               aria-pressed={kind === ""}
               onClick={() => {
                 setKind("");
-                setVisibleCount(14);
+                setVisibleCount(INITIAL_VISIBLE_COUNT);
               }}
             >
               すべて
@@ -509,7 +539,7 @@ export function WorksPage() {
                 aria-pressed={kind === value}
                 onClick={() => {
                   setKind(kind === value ? "" : value);
-                  setVisibleCount(14);
+                  setVisibleCount(INITIAL_VISIBLE_COUNT);
                 }}
               >
                 {value}
@@ -672,7 +702,7 @@ export function WorksPage() {
             </button>
           )}
           <p className="index-note">
-            2026年12月20日更新。日付は開催・納品・掲載日。公開ツールは紹介記事の公開日、公開サイトは初回登録日を含みます。研修の実施と、資料・関連記事・サイトの公開はそれぞれ掲載しています。
+            2026年12月31日更新。日付は開催・納品・掲載日。公開ツールは紹介記事の公開日、公開サイトは初回登録日を含みます。研修の実施と、資料・関連記事・サイトの公開はそれぞれ掲載しています。
           </p>
         </section>
 
